@@ -1,0 +1,74 @@
+name: Camera report
+description: Tell us how a camera model behaves with the integration, whether it works or not
+labels: ["camera"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The integration was developed on two models. Every other model is untested until someone
+        tries it, so a report is useful whether the camera works or not: it is how
+        [DEVICES.md](https://github.com/hardwaytech/imou-local/blob/main/DEVICES.md) grows.
+
+        **Take out the camera's serial number, its password, and any public address of yours
+        before you paste anything.**
+  - type: input
+    id: model
+    attributes:
+      label: Model
+      description: As printed on the camera's label, or as "Device info" shows it.
+      placeholder: IPC-A22EP
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmware
+      description: As "Device info" shows it, or the Imou app under the camera's details.
+      placeholder: 2.680.0000000.31.R
+    validations:
+      required: true
+  - type: dropdown
+    id: added
+    attributes:
+      label: Add device
+      description: Did "Add device" find the camera and make its entry?
+      options:
+        - "Yes"
+        - "No: the camera was not found"
+        - "No: the login was refused"
+        - "No: the camera did not take the setting"
+        - "No: the camera took the setting and did not connect"
+        - "No: something else (say what, below)"
+    validations:
+      required: true
+  - type: checkboxes
+    id: works
+    attributes:
+      label: What works
+      options:
+        - label: Online turns on and the IP sensor shows the camera's address
+        - label: Presence turns on when a person walks into view, and off after they leave
+        - label: The Person image shows a picture of that person
+        - label: The Low video plays
+        - label: The High video plays
+  - type: input
+    id: picture
+    attributes:
+      label: The Person image
+      description: |
+        Its `source`, `width` and `height` attributes (Developer tools > States), which say how
+        the picture was taken and how large it is.
+      placeholder: "source: camera, 1920x1080"
+    validations:
+      required: false
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: |
+        If Online is on and Presence never turns on: the integration knows the two ways the
+        tested models report a person (see DEVICES.md), and this model may use another. Say
+        whether the Imou app itself reports people for this camera, and which detection
+        settings are on in the app.
+    validations:
+      required: false

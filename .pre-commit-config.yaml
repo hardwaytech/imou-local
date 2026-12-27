@@ -1,0 +1,19 @@
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.8
+    hooks:
+      - id: ruff-check
+      - id: ruff-check
+        name: ruff include order
+        args:
+          - --select
+          - I
+          - --fix
+  - repo: local
+    hooks:
+      - id: protocol-tests
+        name: protocol tests (Python alone)
+        entry: python3 -m unittest discover -s tests/protocol -t .
+        language: system
+        pass_filenames: false
+        files: ^(custom_components/imou_local/(dvrip|listener|discovery|autoregister)\.py|tests/.+\.py)$

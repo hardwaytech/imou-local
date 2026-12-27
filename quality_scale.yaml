@@ -1,0 +1,109 @@
+# Where the integration stands against Home Assistant's integration quality scale.
+# A self-assessment, kept honest: "todo" is what is known to be missing.
+rules:
+  # Bronze
+  action-setup:
+    status: exempt
+    comment: the integration has no actions
+  appropriate-polling:
+    status: exempt
+    comment: nothing is polled; the cameras push over a connection they hold
+  brands:
+    status: done
+    comment: custom_components/imou_local/brand
+  common-modules:
+    status: todo
+    comment: the entities share no base module yet
+  config-flow-test-coverage:
+    status: todo
+    comment: both flows are tested against a stand-in camera; the coverage is not measured
+  config-flow: done
+  dependency-transparency:
+    status: done
+    comment: no requirements beyond Home Assistant
+  docs-actions:
+    status: exempt
+    comment: the integration has no actions
+  docs-high-level-description: done
+  docs-installation-instructions: done
+  docs-removal-instructions: done
+  entity-event-setup: done
+  entity-unique-id: done
+  has-entity-name: done
+  runtime-data:
+    status: todo
+    comment: the entries share one listener, kept in hass.data
+  test-before-configure:
+    status: done
+    comment: the flow logs in to the camera and waits for its connection
+  test-before-setup:
+    status: exempt
+    comment: the camera connects to Home Assistant; an entry is set up before its camera is there
+  unique-config-entry: done
+  # Silver
+  action-exceptions:
+    status: exempt
+    comment: the integration has no actions
+  config-entry-unloading: done
+  docs-configuration-parameters: done
+  docs-installation-parameters: done
+  entity-unavailable:
+    status: todo
+    comment: the video entities are; the sensors show off or unknown instead
+  integration-owner: done
+  log-when-unavailable: done
+  parallel-updates:
+    status: todo
+  reauthentication-flow:
+    status: todo
+    comment: a refused login is logged and needs Reconfigure
+  test-coverage:
+    status: todo
+    comment: not measured
+  # Gold
+  devices: done
+  diagnostics:
+    status: todo
+  discovery-update-info:
+    status: exempt
+    comment: no address is stored; the camera is followed at each connection
+  discovery:
+    status: todo
+    comment: a camera is searched for by its serial number in the flow; none is offered by itself
+  docs-data-update: done
+  docs-examples: done
+  docs-known-limitations: done
+  docs-supported-devices: done
+  docs-supported-functions: done
+  docs-troubleshooting: done
+  docs-use-cases: done
+  dynamic-devices:
+    status: exempt
+    comment: one device per entry
+  entity-category: done
+  entity-device-class: done
+  entity-disabled-by-default:
+    status: todo
+  entity-translations:
+    status: todo
+    comment: the entity names are English, set in the code
+  exception-translations:
+    status: todo
+  icon-translations:
+    status: todo
+  reconfiguration-flow: done
+  repair-issues:
+    status: todo
+    comment: a refused login and a camera that is turned away are only logged
+  stale-devices:
+    status: exempt
+    comment: a device goes with its entry
+  # Platinum
+  async-dependency:
+    status: exempt
+    comment: no dependency; the protocol code is asyncio
+  inject-websession:
+    status: done
+    comment: the still image uses Home Assistant's own HTTP client
+  strict-typing:
+    status: todo

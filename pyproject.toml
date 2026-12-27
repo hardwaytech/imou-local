@@ -1,0 +1,71 @@
+[project]
+name = "imou-local"
+description = "Local support for Imou cameras in Home Assistant."
+# Not a package that is published: the integration's own version is in
+# custom_components/imou_local/manifest.json.
+version = "0.0.0"
+requires-python = ">=3.14.2"
+# The integration needs nothing beyond Home Assistant: see "requirements" in its manifest.
+dependencies = []
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+
+[dependency-groups]
+dev = [
+  # Home Assistant itself, at the same version, and its test fixtures.
+  "pytest-homeassistant==2026.12.3",
+  # The version Home Assistant 2026.12 itself is pinned to: its test fixtures patch names that
+  # later versions no longer have.
+  "habluetooth==7.2.1",
+  # What the ffmpeg and camera integrations, which this one builds on, load when they start.
+  "ha-ffmpeg",
+  "PyTurboJPEG",
+  "ruff",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+# Let Home Assistant install its httpx alias before respx is imported.
+addopts = "-p no:respx"
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 120
+
+[tool.ruff.lint]
+select = [
+  "F",  # pyflakes
+  "E",  # pycodestyle
+  "W",  # pycodestyle warnings
+  "S",  # flake8-bandit
+  "B",  # flake8-bugbear
+  "A",  # flake8-builtins
+]
+ignore = ["E501"]  # long lines
+
+[tool.ruff.lint.isort]
+# Standard library, other packages, Home Assistant, this repository, the folder itself.
+combine-as-imports = true
+split-on-trailing-comma = false
+known-first-party = ["custom_components", "tests"]
+section-order = ["future", "standard-library", "third-party", "homeassistant", "first-party", "local-folder"]
+
+[tool.ruff.lint.isort.sections]
+homeassistant = ["homeassistant"]
+
+[tool.ruff.lint.per-file-ignores]
+# The login hash of the cameras' protocol is MD5: that is the protocol, not a choice made here.
+"custom_components/imou_local/dvrip.py" = ["S324"]
+# The cameras connect from the network, so the listener takes every interface by default;
+# `allowed_networks` is what narrows who may connect.
+"custom_components/imou_local/listener.py" = ["S104"]
+# The search goes out to, and is answered on, whichever interface reaches the camera.
+"custom_components/imou_local/discovery.py" = ["S104"]
+# CONF_PASSWORD is the name of a field, not a password.
+"custom_components/imou_local/const.py" = ["S105"]
+# Tests: asserts, made-up passwords, a random free port, sockets on localhost, short lambdas.
+"tests/**.py" = ["S101", "S104", "S105", "S106", "S311", "E731"]

@@ -1,0 +1,53 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add an Imou camera",
+        "description": "The camera has to be on and on the network. Home Assistant looks for it by its serial number, logs in to it once, and turns on the one setting that makes the camera connect to Home Assistant by itself (its auto-register). The name and the area are asked next.",
+        "data": {
+          "serial": "Serial number",
+          "user": "User",
+          "password": "Password"
+        },
+        "data_description": {
+          "serial": "On the camera's label, and in the Imou app under the camera's details.",
+          "user": "\"admin\", unless another user was made on the camera.",
+          "password": "The camera's own password. Unless it was changed in the Imou app, it is the safety code on the camera's label."
+        }
+      },
+      "reconfigure": {
+        "title": "Change {name}",
+        "description": "A new password or user for this camera, or the serial number of the camera that replaced it. The camera has to be on and on the network: Home Assistant looks for it, logs in to it once, and makes sure it connects here. The device and its entities stay as they are.",
+        "data": {
+          "serial": "Serial number",
+          "user": "User",
+          "password": "Password"
+        },
+        "data_description": {
+          "serial": "Another serial number here means another camera takes this one's place.",
+          "password": "Leave it empty to keep the password as it is."
+        }
+      }
+    },
+    "error": {
+      "invalid_serial": "A serial number is letters and digits only, with no spaces.",
+      "user_needed": "The camera's user is needed.",
+      "already_configured": "The camera with this serial number is already set up, as \"{name}\".",
+      "not_found": "No camera with this serial number answered. Check the number, and that the camera is on and on the network. It was looked for in {networks} (allowed_networks in configuration.yaml) and on Home Assistant's own network.",
+      "not_found_nearby": "No camera with this serial number answered. Check the number, and that the camera is on and on the network. It was looked for on Home Assistant's own network only: a camera on another network is found when that network is listed as allowed_networks under imou_local in configuration.yaml.",
+      "outside_allowed": "The camera is at {address}, and connections from there are turned away. Add its network to allowed_networks (now: {networks}) under imou_local in configuration.yaml, restart Home Assistant and add the camera again.",
+      "wrong_login": "The camera refused this user and password. It was tried once and is not tried again: several wrong logins in a row lock the camera's account. Type the right ones.",
+      "already_refused": "The camera refused this very user and password a short while ago, so they were not sent again. Type other ones.",
+      "too_many_refusals": "The camera refused three logins. To keep its account from being locked, nothing more is sent to it for {minutes} min.",
+      "other_camera": "The device at {address} answered the search with this serial number but reports another one after the login. It was left as it is.",
+      "no_answer": "The camera was found at {address}, but nothing answers on its port {port}.",
+      "camera_failed": "It did not work: {reason}.",
+      "no_connection": "The camera took the setting but did not connect to Home Assistant at {address}:{port} in {seconds} s. Its setting stays on. Check that the camera's network can reach that address and port, then submit again."
+    },
+    "abort": {
+      "already_configured": "This camera is already set up.",
+      "not_running": "Imou Local is not running: its port could not be opened. The reason is in the Home Assistant log.",
+      "reconfigure_successful": "The camera was checked and its entry updated."
+    }
+  }
+}

@@ -1,0 +1,76 @@
+name: Bug report
+description: Something the integration does wrong with a camera that was added
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form for a problem with the integration itself. To tell us how a camera model
+        behaves, whether it works or not, use the **Camera report** form instead.
+
+        **Before you paste anything, take out the camera's serial number, its password, and any
+        public address of yours.** The integration's own log lines name a camera by its short
+        name and its address on your network, and never carry its password.
+
+        The [troubleshooting section](https://github.com/hardwaytech/imou-local#troubleshooting)
+        of the README covers the common cases: a camera that is not found, a login that is
+        refused, a camera that takes the setting and never connects.
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What happens, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: 1. On the Imou Local page, select Add device ...
+    validations:
+      required: false
+  - type: input
+    id: model
+    attributes:
+      label: Camera model and firmware
+      description: Shown as "Device info" on the camera's device page once it has connected.
+      placeholder: IPC-C22S, firmware 2.680
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Of Imou Local (Settings > Marketplace) and of Home Assistant (Settings > About).
+      placeholder: Imou Local 0.1.0, Home Assistant 2026.12.3
+    validations:
+      required: true
+  - type: dropdown
+    id: installation
+    attributes:
+      label: How Home Assistant is installed
+      options:
+        - Home Assistant OS
+        - Home Assistant Container
+        - Something else (say what, below)
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log lines
+      description: |
+        From Settings > System > Logs, the lines of `custom_components.imou_local`. For more
+        detail about the pictures, turn on debug logging on the integration's page first.
+      render: text
+    validations:
+      required: false
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirmation
+      options:
+        - label: I took serial numbers, passwords and public addresses out of what I pasted.
+          required: true
+        - label: This is about hardwaytech/imou-local, not about the Imou app or the Imou cloud.
+          required: true

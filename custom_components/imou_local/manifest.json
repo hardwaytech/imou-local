@@ -1,0 +1,16 @@
+{
+  "domain": "imou_local",
+  "name": "Imou Local",
+  "after_dependencies": ["stream"],
+  "categories": ["security_safety.cameras"],
+  "codeowners": ["@hardwaytech"],
+  "config_flow": true,
+  "connectivity": ["network"],
+  "dependencies": ["ffmpeg", "network"],
+  "documentation": "https://github.com/hardwaytech/imou-local",
+  "integration_type": "device",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/hardwaytech/imou-local/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}
