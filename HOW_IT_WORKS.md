@@ -109,6 +109,11 @@ network lets the camera through, submitting again finds it connected.
 
 Removing a camera does the reverse over the connection the camera
 holds: its auto-register is turned off, and nothing else is written.
+Both tested models take the setting and close that connection instead
+of confirming it, so the setting is not read back. The integration
+takes the closed connection as the camera's answer. A camera that
+kept the setting on after all would connect again and be turned away,
+which the log shows.
 
 ## The video
 

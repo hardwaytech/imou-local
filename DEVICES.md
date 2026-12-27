@@ -25,6 +25,7 @@ page once the camera has connected.
 | High video | H.265, 1920x1080 | H.265, 2304x1296 |
 | Model, firmware and MAC address on the device | Yes | Yes |
 | Name of a new camera | "Camera IPC-C22S" (it holds no name) | The name it has in the Imou app |
+| Told to stop connecting (its entry is deleted) | Takes the setting and closes its connection | Takes the setting and closes its connection |
 
 ### IPC-C22S
 
@@ -68,12 +69,23 @@ page once the camera has connected.
   seconds and the first video in 7 to 10 seconds;
 - reading and writing the camera's auto-register setting.
 
+**On real cameras of both models**, once on each camera:
+
+- the **Add device** dialog from start to end, with the cameras on
+  another network than Home Assistant's, named in `allowed_networks`;
+- the name suggested for the new camera. An IPC-C22S holds no name of
+  its own: where a camera keeps one, it has its serial number, so the
+  suggestion is "Camera IPC-C22S". An IPC-C32S holds the name it has
+  in the Imou app;
+- **removing** a camera, which turns its auto-register off. Neither
+  model confirms it: the camera takes the setting and closes its
+  connection. The setting was read from each camera afterwards, and
+  it was off.
+
 **Against a simulated camera only** (the test suite in `tests/`), not
 yet on a real one:
 
-- the **Add device** dialog from start to end;
-- **Reconfigure**, including the replacement of a camera by another;
-- **removing** a camera, which turns its auto-register off.
+- **Reconfigure**, including the replacement of a camera by another.
 
 **Not tried at all:**
 

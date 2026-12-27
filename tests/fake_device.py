@@ -46,13 +46,15 @@ class _Connection(FakeCamera):
             if not self.device.write(params.get("table")):
                 answer = {"id": request_id, "result": False, "error": {"code": NOT_AN_ADDRESS},
                           "session": self.session_id}
+            elif self.writer.is_closing():       # this was the connection its auto-register held
+                return
         self._rpc(answer, request_id)
 
 
 class FakeDevice:
     def __init__(self, *, serial=SERIAL, user=USER, password=PASSWORD, model=MODEL, firmware=FIRMWARE,
                  mac=MAC, name=None, answers_search=True, dials=True, reports=None, takes_settings=True,
-                 **dial_options):
+                 hangs_up=True, **dial_options):
         self.serial, self.user, self.password = serial, user, password
         self.reports = reports or serial       # the serial it states after a login; the search says `serial`
         self.takes_settings = takes_settings   # False: it refuses every change of its settings
@@ -60,6 +62,9 @@ class FakeDevice:
         self.name = name                       # its MachineName; None: its serial, as the IPC-C22S has it
         self.answers_search = answers_search   # False: it is not on the network
         self.dials = dials                     # False: it takes the setting and never connects
+        self.hangs_up = hangs_up               # its auto-register turned off, it closes the connections it
+                                               # opened without a word, as the IPC-C22S and the IPC-C32S
+                                               # do; False: it keeps them, and confirms over them
         self.dial_options = dial_options       # for the connections it opens: see FakeCamera
         self.table = copy.deepcopy(FACTORY)
         self.searches = 0                      # how many search requests reached it
@@ -142,6 +147,9 @@ class FakeDevice:
         before = self.table["RegisterServer"]
         self.table = copy.deepcopy(table)
         self.written.append(copy.deepcopy(table))
+        if before.get("Enable") and not register.get("Enable") and self.hangs_up:
+            for connection in self.dialled:
+                connection.writer.close()
         if register.get("Enable") and register != before and self.dials:
             task = asyncio.get_running_loop().create_task(self.dial(port))
             self._tasks.add(task)

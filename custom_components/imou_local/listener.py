@@ -154,7 +154,7 @@ class Listener:
         self._logins: dict[str, Camera] = {}       # serial: the login its connection was made with
         self._facts: dict[str, dict] = {}          # serial: model, firmware, mac
         self._dropped: dict[str, float] = {}       # serial: when its connection ended
-        self._ended: set[Session] = set()          # connections ended from here, on purpose
+        self._ended: set[Session] = set()          # connections ended from here, or told to end, on purpose
         self._handlers: set[asyncio.Task] = set()
         self._complained: dict[tuple, float] = {}
         self.port = 0
@@ -222,6 +222,13 @@ class Listener:
     def live(self, serial: str) -> Session | None:
         """The connection the camera holds now, to ask it something more over it."""
         return self._live.get(serial)
+
+    def leaving(self, serial: str) -> None:
+        """The camera is about to be told to stop connecting, and it closes its connection when
+        it is: that end is expected, and is not reported as trouble."""
+        session = self._live.get(serial)
+        if session is not None:
+            self._ended.add(session)
 
     def address(self, serial: str) -> str | None:
         """Where the camera with this serial number is connected from now; None when it is not."""

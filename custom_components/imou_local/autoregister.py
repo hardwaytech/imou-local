@@ -19,7 +19,8 @@ name. The setting takes effect at once, with no restart of the camera.
 `logged_in` makes exactly one login and never repeats a refused one: a few wrong passwords in a
 row lock the camera's account. A camera that reports another serial number than the one given is
 left alone. `apply` also works on the connection a camera opened to Home Assistant, which is how
-a camera is told to stop.
+a camera is told to stop. Told there, the cameras close that connection instead of confirming:
+`apply` raises HungUp then.
 """
 
 from __future__ import annotations
@@ -53,6 +54,12 @@ class OtherCamera(Refused):
 
 class SettingRefused(Refused):
     """The camera did not take the setting, or its settings are not as expected."""
+
+
+class HungUp(Refused):
+    """The camera closed the connection once the setting was sent, so it was not read back.
+    The IPC-C22S and the IPC-C32S do that when the connection is the one their auto-register
+    opened and the setting turns it off."""
 
 
 def describe(register: dict, serial: str) -> str:
@@ -121,7 +128,8 @@ async def apply(session: Session, mode: str, serial: str, address: str | None = 
                 port: int = DEFAULT_PORT) -> tuple[str, str | None]:
     """Read the setting, change it when `mode` ("show", "on" or "off") asks for another, and
     read it again. Returns (the setting before, the setting after or None when nothing was
-    written), both as describe() words them. Raises SettingRefused."""
+    written), both as describe() words them. Raises SettingRefused, and HungUp when the camera
+    closes the connection once the new setting was sent."""
     async def read() -> dict:
         table = ((await session.call("configManager.getConfig", {"name": "DVRIP"})).get("params") or {}).get("table")
         if not isinstance(table, dict) or not isinstance(table.get("RegisterServer"), dict):
@@ -134,11 +142,15 @@ async def apply(session: Session, mode: str, serial: str, address: str | None = 
     if mode == "show" or register == table["RegisterServer"]:
         return before, None
     table["RegisterServer"] = register
-    answer = await session.call("configManager.setConfig", {"name": "DVRIP", "table": table})
-    if not answer.get("result"):
-        code = (answer.get("error") or {}).get("code")
-        raise SettingRefused(f"the camera refused the setting (code {code}); nothing changed")
-    after = (await read())["RegisterServer"]
+    try:
+        answer = await session.call("configManager.setConfig", {"name": "DVRIP", "table": table})
+        if not answer.get("result"):
+            code = (answer.get("error") or {}).get("code")
+            raise SettingRefused(f"the camera refused the setting (code {code}); nothing changed")
+        after = (await read())["RegisterServer"]
+    except ConnectionError:      # the connection ended with the setting already on its way. Not
+                                 # OSError: a camera that goes silent (TimeoutError) has not hung up
+        raise HungUp("the camera closed the connection once the setting was sent") from None
     if after != register:
         raise SettingRefused(f"the camera accepted the setting but shows: {describe(after, serial)}")
     return before, describe(after, serial)

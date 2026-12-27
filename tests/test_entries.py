@@ -11,6 +11,7 @@ The cameras are stand-ins on localhost (fake_camera.py); no real camera is reach
 """
 
 import asyncio
+import logging
 from datetime import timedelta
 from unittest.mock import AsyncMock, patch
 
@@ -129,12 +130,21 @@ async def test_a_camera_with_no_entry_is_turned_away_and_gets_none(hass, cameras
     await stranger.hang_up()
 
 
-async def test_a_deleted_entry_is_gone_and_its_camera_is_told_to_stop_connecting(hass, cameras, start):
+def complaints(caplog):
+    """What the integration logged as a warning or worse."""
+    return [record.getMessage() for record in caplog.records
+            if record.levelno >= logging.WARNING and record.name.startswith("custom_components.imou_local")]
+
+
+async def test_a_deleted_entry_is_gone_and_its_camera_is_told_to_stop_connecting(hass, cameras, start, caplog):
+    """The stand-in does what the IPC-C22S and the IPC-C32S do when they are told: it takes the
+    setting and closes its connection instead of confirming. Nothing in the log calls that trouble."""
+    caplog.set_level(logging.INFO)
     await start()
     device = await FakeDevice().start()
     try:
         device.table["RegisterServer"].update(Enable=True, DeviceID=SERIAL)
-        await device.dial(hass.data[DOMAIN].listener.port)
+        connection = await device.dial(hass.data[DOMAIN].listener.port)
         await until(hass, lambda: hass.data[DOMAIN].listener.status()["porch"]["connected"])
 
         await hass.config_entries.async_remove(entry_of(hass).entry_id)
@@ -144,9 +154,31 @@ async def test_a_deleted_entry_is_gone_and_its_camera_is_told_to_stop_connecting
         assert device.table["RegisterServer"]["Enable"] is False    # over the camera's own connection
         assert device.table["RegisterServer"]["DeviceID"] == SERIAL    # nothing else was written
         assert hass.data[DOMAIN].listener.status() == {}
+        await until(hass, connection.closed.is_set)
+        assert "was told to turn its auto-register off, and closed its connection" in caplog.text
+        assert complaints(caplog) == []
         hass.data[DOMAIN].changed()                                 # and nothing brings the entry back
         await hass.async_block_till_done()
         assert titles(hass) == []
+    finally:
+        await device.stop()
+
+
+async def test_a_camera_that_keeps_its_connection_when_it_is_told_to_stop_confirms_it(hass, cameras, start, caplog):
+    caplog.set_level(logging.INFO)
+    await start()
+    device = await FakeDevice(hangs_up=False).start()
+    try:
+        device.table["RegisterServer"].update(Enable=True, DeviceID=SERIAL)
+        await device.dial(hass.data[DOMAIN].listener.port)
+        await until(hass, lambda: hass.data[DOMAIN].listener.status()["porch"]["connected"])
+
+        await hass.config_entries.async_remove(entry_of(hass).entry_id)
+        await hass.async_block_till_done()
+        assert titles(hass) == []
+        assert device.table["RegisterServer"]["Enable"] is False
+        assert "The auto-register of the camera that was removed is off" in caplog.text
+        assert complaints(caplog) == []
     finally:
         await device.stop()
 

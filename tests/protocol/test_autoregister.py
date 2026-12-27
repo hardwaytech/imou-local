@@ -6,12 +6,14 @@
 
 import asyncio
 import importlib
+import logging
 import unittest
 
 from ..fake_camera import OTHER_SERIAL, PASSWORD, SERIAL, USER  # also makes the package
 from ..fake_device import FACTORY, FakeDevice
 
 autoregister = importlib.import_module("imou_local.autoregister")
+listener = importlib.import_module("imou_local.listener")
 OFF = "off  0.0.0.0:7000  states no id"
 ON = "on   192.0.2.10:{port}  states its serial"
 
@@ -119,6 +121,59 @@ class Setting(unittest.IsolatedAsyncioTestCase):
             async with autoregister.logged_in("127.0.0.1", SERIAL, USER, PASSWORD, camera_port=port, timeout=2):
                 self.fail("nothing answered")
 
+    def logging_on(self):
+        """test_listener.py turns logging off for the whole run: on again, for one test."""
+        self.addCleanup(logging.disable, logging.root.manager.disable)
+        logging.disable(logging.NOTSET)
+
+    async def held(self, device):
+        """The connection the stand-in opens to a listener, as a camera with auto-register on
+        does: (the listener, its end of that connection)."""
+        async def cameras():
+            return {SERIAL: listener.Camera("porch", SERIAL, USER, PASSWORD)}
+
+        waiting = listener.Listener(cameras, lambda report: None, timeout=1.0)
+        await waiting.start(0, "127.0.0.1")
+        self.addAsyncCleanup(waiting.stop)
+        device.table["RegisterServer"].update(Enable=True, DeviceID=SERIAL)
+        await device.dial(waiting.port)
+        await until(lambda: waiting.live(SERIAL) is not None)
+        return waiting, waiting.live(SERIAL)
+
+    async def test_told_to_stop_over_the_connection_it_opened_a_camera_hangs_up_and_that_is_said(self):
+        """What the IPC-C22S and the IPC-C32S do: the setting is taken, and the connection is
+        closed instead of an answer. The end is expected, so the listener reports no trouble."""
+        self.logging_on()
+        device = await self.device()
+        waiting, session = await self.held(device)
+        waiting.leaving(SERIAL)
+        with self.assertNoLogs("imou_local.listener", "WARNING"):
+            with self.assertRaisesRegex(autoregister.HungUp, "closed the connection once the setting was sent"):
+                await autoregister.apply(session, "off", SERIAL)
+            await until(lambda: waiting.live(SERIAL) is None)
+        self.assertIs(device.table["RegisterServer"]["Enable"], False)
+        self.assertEqual(len(device.written), 1)
+
+    async def test_a_camera_that_keeps_the_connection_confirms_that_it_stopped(self):
+        device = await self.device(hangs_up=False)
+        _, session = await self.held(device)
+        _, after = await autoregister.apply(session, "off", SERIAL)
+        self.assertTrue(after.startswith("off "))
+        self.assertIs(device.table["RegisterServer"]["Enable"], False)
+
+    async def test_a_connection_that_ends_before_the_setting_is_sent_is_not_a_hang_up(self):
+        self.logging_on()
+        device = await self.device()
+        _, session = await self.held(device)
+        with self.assertLogs("imou_local.listener", "WARNING") as logged:      # nobody said it would end
+            await device.dialled[0].hang_up()
+            await until(session.closed.is_set)
+        self.assertIn("Connection of porch ended", logged.output[0])
+        with self.assertRaises(ConnectionError) as raised:
+            await autoregister.apply(session, "off", SERIAL)
+        self.assertNotIsInstance(raised.exception, autoregister.Refused)
+        self.assertEqual(device.written, [])
+
     async def test_a_camera_that_goes_silent_on_the_way_is_a_refusal_not_a_crash(self):
         device = await self.device()
         with self.assertRaisesRegex(autoregister.Refused, "the connection failed"):
@@ -129,7 +184,7 @@ class Setting(unittest.IsolatedAsyncioTestCase):
 
     async def test_every_refusal_is_a_refused(self):
         for kind in (autoregister.NoAnswer, autoregister.WrongLogin, autoregister.OtherCamera,
-                     autoregister.SettingRefused):
+                     autoregister.SettingRefused, autoregister.HungUp):
             self.assertTrue(issubclass(kind, autoregister.Refused))
 
 

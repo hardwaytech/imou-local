@@ -128,7 +128,10 @@ When you submit, Home Assistant does four things, in this order:
    the camera's entry and device.
 
 Home Assistant then asks for the device's name and area, as it does
-for every new device. The name you give is the camera's name
+for every new device. The name it suggests is the one the camera
+holds, where it holds one: an IPC-C32S holds the name it has in the
+Imou app. A camera that holds none, as the IPC-C22S, is suggested as
+"Camera" and its model. The name you give is the camera's name
 everywhere: its entry, its device and its entities.
 
 If a step fails, the dialog stays open and says which one and why. See
@@ -163,7 +166,8 @@ the same four steps as adding a camera, so it serves three purposes:
 
 Delete the camera's entry. Its device and entities go with it, and the
 camera is told to stop connecting: its auto-register is turned off,
-over the connection it holds.
+over the connection it holds. The camera closes that connection when
+it is told.
 
 A camera that was not connected at that moment keeps the setting. It
 tries every 8 seconds and is turned away each time, which costs
@@ -291,10 +295,10 @@ integration's page. Passwords are never written to the log.
 ## Limitations
 
 - **Two models are tested.** See [DEVICES.md](DEVICES.md).
-- **Adding, reconfiguring and removing a camera have so far only run
-  against a simulated camera** (the test suite), not yet on a real
-  one. Listening to the cameras, their pictures and their video are
-  in daily use on real cameras of both models.
+- **Reconfigure has so far only run against a simulated camera** (the
+  test suite), not yet on a real one. Adding and removing a camera
+  have run on real cameras of both models, and listening to the
+  cameras, their pictures and their video are in daily use on them.
 - **People only.** Plain motion and everything else a camera reports
   is ignored. There is no pan and tilt, no two-way audio, no siren or
   light control, no playback of recordings, and no access to the

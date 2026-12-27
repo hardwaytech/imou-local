@@ -364,9 +364,15 @@ class Hub:
             _LOGGER.info("A camera was removed while it was not connected: its auto-register stays "
                          "on, and it is turned away when it connects again")
         else:
+            self.listener.leaving(serial)
             try:
                 await asyncio.wait_for(autoregister.apply(session, "off", serial), 15)
                 _LOGGER.info("The auto-register of the camera that was removed is off")
+            except autoregister.HungUp:
+                # What the IPC-C22S and the IPC-C32S do, and the setting was off on each one that
+                # was read afterwards. One that kept it on is turned away, which the log shows.
+                _LOGGER.info("The camera that was removed was told to turn its auto-register off, and "
+                             "closed its connection")
             except (autoregister.Refused, ProtocolError, ConnectionError, OSError, asyncio.TimeoutError) as error:
                 _LOGGER.warning("The camera that was removed did not confirm that its auto-register is "
                                 "off (%s). If it is still on, the camera keeps connecting and is turned "
