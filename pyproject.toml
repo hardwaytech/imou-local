@@ -17,7 +17,7 @@ dev = [
   "pytest-homeassistant==2026.12.3",
   # The version Home Assistant 2026.12 itself is pinned to: its test fixtures patch names that
   # later versions no longer have.
-  "habluetooth==7.2.1",
+  "habluetooth==10.0.1",
   # What the ffmpeg and camera integrations, which this one builds on, load when they start.
   "ha-ffmpeg",
   "PyTurboJPEG",
