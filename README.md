@@ -25,10 +25,8 @@ way back. You add a camera with its serial number and password; you
 never type an address.
 
 The integration was developed on two models, the IPC-C22S and the
-IPC-C32S. Other Imou cameras, and other cameras built on Dahua
-firmware, may work and are untested: see [DEVICES.md](DEVICES.md), and
-please [tell us](https://github.com/hardwaytech/imou-local/issues/new/choose)
-how yours behaves.
+IPC-C32S: see [Device support](#device-support) for what each one
+gives.
 
 Using this integration does not take your cameras away from Imou. They
 stay set up in the Imou app, which is still where you change a
@@ -41,6 +39,20 @@ This project is not affiliated with, endorsed by or supported by Imou
 or Dahua. "Imou" and "Dahua" are trademarks of their owners.
 
 ---
+
+## Device support
+
+| Model | Firmware | Presence | Person picture | Low video | High video | Online and IP | Events |
+|---|---|---|---|---|---|---|---|
+| **IPC-C22S** | 2.680 | Yes | 1920x1080, sent by the camera | H.264, 640x480 | H.265, 1920x1080 | Yes | Yes |
+| **IPC-C32S** | 3.020 | Yes | 640x352, taken when asked | H.264, 640x352 | H.265, 2304x1296 | Yes | Yes |
+
+These two models were tested on real cameras, with the firmware
+shown. Every other model is untested: other Imou cameras, and other
+cameras built on Dahua firmware, may work, so please
+[tell us](https://github.com/hardwaytech/imou-local/issues/new/choose)
+how yours behaves. What was tried on these two, what was not, and how
+to report another model is in [DEVICES.md](DEVICES.md).
 
 ## Requirements
 
@@ -243,16 +255,6 @@ say: `imou_local_event` for each report of a person, and
 
 All of it, field by field, with the size of the pictures on each
 model and example automations, is in [ENTITIES.md](ENTITIES.md).
-
-## Device support
-
-| Model | Firmware | Person | Picture of the person | Video |
-|---|---|---|---|---|
-| IPC-C22S | 2.680 | Yes | 1920x1080, sent by the camera | Low 640x480, High 1920x1080 |
-| IPC-C32S | 3.020 | Yes | 640x352, taken when asked | Low 640x352, High 2304x1296 |
-
-Every other model is untested. What was tried on these two, what was
-not, and how to report another model is in [DEVICES.md](DEVICES.md).
 
 ## Troubleshooting
 
