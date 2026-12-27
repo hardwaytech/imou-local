@@ -5,6 +5,9 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    ignore:
+      # Stays at the version Home Assistant itself is pinned to: see pyproject.toml.
+      - dependency-name: "habluetooth"
   # The actions the workflows use.
   - package-ecosystem: "github-actions"
     directory: "/"

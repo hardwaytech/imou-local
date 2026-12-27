@@ -44,7 +44,7 @@ or Dahua. "Imou" and "Dahua" are trademarks of their owners.
 
 ## Requirements
 
-- **Home Assistant 2026.12 or later.**
+- **Home Assistant 2026.11 or later.**
 - **A camera that is already working in the Imou app**, on and on the
   network, and its serial number, user and password. Where to find
   them is in [DEVICE_DETAILS.md](DEVICE_DETAILS.md).
